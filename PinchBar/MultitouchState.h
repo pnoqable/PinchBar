@@ -31,6 +31,7 @@ public:
     bool isDoubleTap() const;
 
 protected:
+    virtual bool isPalm(MTTouchRef touch) const;
     virtual void tapFinished(int touchCount) const;
 
 private:

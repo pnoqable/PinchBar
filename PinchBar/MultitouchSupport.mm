@@ -44,6 +44,12 @@ std::vector<MultitouchState*> mousepadStates;
 
 class TrackpadTouchState final : public MultitouchState {
 protected:
+    static constexpr float palmThreshold = 10.0f;
+    
+    bool isPalm(MTTouchRef touch) const override {
+        return touch->mm[1] < palmThreshold;
+    }
+
     void tapFinished(int touchCount) const override {
         std::lock_guard lock(callbackMutex);
         if(onTrackpadTap) {

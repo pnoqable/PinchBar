@@ -8,8 +8,16 @@ MultitouchState::MultitouchState() = default;
 
 MultitouchState::~MultitouchState() = default;
 
-void MultitouchState::contactFrame(MTTouchRef touches, int newTouchCount, double time) {
+void MultitouchState::contactFrame(MTTouchRef touches, int count, double time) {
     std::lock_guard lock(stateMutex);
+
+    int newTouchCount = 0;
+    for(MTTouchRef t = touches; t < touches + count; t++) {
+        if(!isPalm(t)) {
+            newTouchCount++;
+        }
+    }
+
     if(touchCount == 0 && newTouchCount > 0) {
         if(time - lastTouchTime > NSEvent.doubleClickInterval) {
             lastTouchCounts.clear();
@@ -23,12 +31,20 @@ void MultitouchState::contactFrame(MTTouchRef touches, int newTouchCount, double
     }
 
     if(lastTouchTime != 0) {
-        for(const MTTouch* t = touches; t < touches + newTouchCount; t++) {
+        for(const MTTouch* t = touches; t < touches + count; t++) {
+            if(isPalm(t)) {
+                continue;
+            }
+
             auto p = touchStartPositions.emplace(t->fid, std::to_array(t->mm)).first->second;
             if(std::fmax(std::fabs(p[0] - t->mm[0]), std::fabs(p[1] - t->mm[1])) > 2) {
                 lastTouchTime = 0;
             }
         }
+    }
+
+    if(touchCount == newTouchCount) {
+        return;
     }
 
     touchCount = newTouchCount;
@@ -57,6 +73,10 @@ bool MultitouchState::isOneAndAHalfTap() const {
 bool MultitouchState::isDoubleTap() const {
     std::lock_guard lock(stateMutex);
     return touchCount && lastTouchCounts.size() == 1 && lastTouchCounts.back() == touchCount;
+}
+
+bool MultitouchState::isPalm(MTTouchRef touch) const {
+    return false;
 }
 
 void MultitouchState::tapFinished(int touchCount) const {}
