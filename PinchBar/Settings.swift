@@ -1,4 +1,5 @@
 import Cocoa
+import UniformTypeIdentifiers
 
 class Settings: WithUserDefaults {
     struct Defaults {
@@ -58,7 +59,7 @@ class Settings: WithUserDefaults {
         let panel = NSSavePanel()
         panel.title = "Export Settings"
         panel.nameFieldStringValue = "PinchBar Settings.json"
-        panel.allowedFileTypes = ["json"]
+        panel.allowedContentTypes = [.json]
         
         if panel.runModal() == .OK, let url = panel.url {
             do { try self.encodeAllUserDefaultsAsJSON().write(to: url) }
@@ -69,7 +70,7 @@ class Settings: WithUserDefaults {
     func interactiveImport() {
         let panel = NSOpenPanel()
         panel.title = "Import Settings"
-        panel.allowedFileTypes = ["json"]
+        panel.allowedContentTypes = [.json]
         
         if panel.runModal() == .OK, let url = panel.url {
             DispatchQueue.main.asyncAfter(deadline: .now() + 1) {

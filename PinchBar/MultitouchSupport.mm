@@ -143,7 +143,7 @@ static bool registerMultitouchDeviceAddedCallback(void) {
         return true;
     }
     
-    ioNotificationPort = IONotificationPortCreate(kIOMasterPortDefault);
+    ioNotificationPort = IONotificationPortCreate(kIOMainPortDefault);
     CFRunLoopAddSource(CFRunLoopGetMain(), IONotificationPortGetRunLoopSource(ioNotificationPort),
                        kCFRunLoopDefaultMode);
     
